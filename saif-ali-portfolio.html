@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saif Ali — Graphic & Motion Design / Mangaluru</title>
+<meta name="description" content="Saif Ali — Graphic Design & Motion Graphics from Mangaluru, India.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Clash Display isn't on Google Fonts proper; fallback chain handles it gracefully if unavailable -->
+<link rel="stylesheet" href="https://fonts.cdnfonts.com/css/clash-display">
+
+<style>
+  :root{
+    --bg: #0a0a0f;
+    --bg-soft: #0e0e16;
+    --card: #14141f;
+    --card-line: #25253a;
+    --ink: #e8e6f0;
+    --ink-dim: #8d8aa3;
+    --ink-faint: #5c5a72;
+
+    --violet: #7c3aed;
+    --magenta: #ec4899;
+    --amber: #fb923c;
+
+    --grad: linear-gradient(95deg, var(--violet) 0%, var(--magenta) 52%, var(--amber) 100%);
+    --grad-soft: linear-gradient(95deg, rgba(124,58,237,.25) 0%, rgba(236,72,153,.25) 52%, rgba(251,146,60,.25) 100%);
+
+    --display: 'Clash Display', 'Space Grotesk', sans-serif;
+    --body: 'Space Grotesk', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+
+    --container: 1240px;
+    --ease: cubic-bezier(.16,.84,.44,1);
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  @media (max-width: 860px){
+    body{ cursor: auto; }
+  }
+
+  ::selection{ background: var(--magenta); color: #fff; }
+
+  a{ color:inherit; text-decoration:none; }
+
+  .container{ max-width: var(--container); margin: 0 auto; padding: 0 32px; }
+
+  /* ---------- noise + grid texture ---------- */
+  .noise{
+    position: fixed; inset:0; z-index: 2; pointer-events:none;
+    opacity:.035; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .bg-grid{
+    position: fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(circle at 50% 0%, black, transparent 75%);
+  }
+
+  .glow{
+    position: fixed; z-index:0; pointer-events:none; border-radius:50%;
+    filter: blur(90px); opacity:.35; will-change: transform;
+  }
+  .glow-1{ width:560px; height:560px; background: var(--violet); top:-180px; left:-160px; }
+  .glow-2{ width:640px; height:640px; background: var(--magenta); top:30vh; right:-220px; }
+  .glow-3{ width:520px; height:520px; background: var(--amber); bottom:-200px; left:20%; }
+
+  /* cursor-reactive gradient field — follows pointer across whole page */
+  :root{ --mx: 50%; --my: 40%; }
+  .cursor-field{
+    position: fixed; inset:0; z-index:0; pointer-events:none;
+    background: radial-gradient(600px circle at var(--mx) var(--my),
+      rgba(124,58,237,.30), rgba(236,72,153,.16) 35%, transparent 65%);
+    mix-blend-mode: screen;
+  }
+
+  /* text-hover local glow */
+  .glowable{
+    position: relative;
+    --gx: 50%; --gy: 50%;
+  }
+  .glowable::before{
+    content:'';
+    position:absolute;
+    inset:-14px;
+    border-radius: 16px;
+    background: radial-gradient(120px circle at var(--gx) var(--gy),
+      rgba(236,72,153,.22), rgba(124,58,237,.12) 45%, transparent 70%);
+    opacity:0;
+    transition: opacity .35s var(--ease);
+    pointer-events:none;
+    z-index:-1;
+  }
+  .glowable:hover::before{ opacity:1; }
+
+  /* liquid-glass click zoom */
+  @keyframes liquidClick{
+    0%{ transform: scale(1); filter: blur(0px); }
+    35%{ transform: scale(0.962); filter: blur(.3px); }
+    100%{ transform: scale(1); filter: blur(0px); }
+  }
+  .liquid-click{
+    animation: liquidClick .42s var(--ease);
+    transform-origin: center center;
+  }
+
+  .click-ripple{
+    position: fixed; z-index: 9999; pointer-events:none;
+    width: 16px; height:16px; border-radius:50%;
+    transform: translate(-50%,-50%) scale(0);
+    background: radial-gradient(circle, rgba(255,255,255,.55), rgba(236,72,153,.35) 45%, transparent 75%);
+    backdrop-filter: blur(2px);
+    animation: rippleOut .6s var(--ease) forwards;
+  }
+  @keyframes rippleOut{
+    0%{ transform: translate(-50%,-50%) scale(0); opacity:.9; }
+    100%{ transform: translate(-50%,-50%) scale(7); opacity:0; }
+  }
+
+  /* ---------- custom cursor: playhead ---------- */
+  .cursor{
+    position: fixed; top:0; left:0; z-index: 200; pointer-events:none;
+    transform: translate(-50%,-50%);
+    display:flex; flex-direction:column; align-items:center;
+    transition: opacity .2s;
+  }
+  .cursor.hide{ opacity:0; }
+  .cursor .tri{
+    width:0; height:0;
+    border-left:6px solid transparent;
+    border-right:6px solid transparent;
+    border-top:9px solid var(--ink);
+  }
+  .cursor .stem{ width:2px; height:18px; background: var(--ink); opacity:.7; }
+  .cursor .tc{
+    font-family: var(--mono); font-size:9px; color: var(--ink-dim);
+    margin-top:4px; white-space:nowrap; letter-spacing:.5px;
+  }
+  .cursor.grow .tri{ border-top-color: var(--magenta); }
+
+  @media (max-width: 860px){ .cursor{ display:none; } }
+
+  /* follower pill — morphs cursor into a "view project" button over case panels */
+  .cursor-pill{
+    position: fixed; top:0; left:0; z-index: 199; pointer-events:none;
+    transform: translate(-50%,-50%) scale(0);
+    width: 116px; height:116px; border-radius:50%;
+    background: var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--mono); font-size:11px; letter-spacing:.06em;
+    color: var(--bg); text-transform:uppercase;
+    opacity:0;
+    transition: transform .45s var(--ease), opacity .3s var(--ease);
+    text-align:center; line-height:1.4;
+  }
+  .cursor-pill.active{ opacity:1; transform: translate(-50%,-50%) scale(1); }
+  @media (max-width: 860px){ .cursor-pill{ display:none; } }
+
+  /* ---------- nav ---------- */
+  header{
+    position: fixed; top:0; left:0; right:0; z-index: 100;
+    padding: 22px 0;
+    backdrop-filter: blur(10px);
+    background: linear-gradient(to bottom, rgba(10,10,15,.85), transparent);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .logo{
+    font-family: var(--display); font-weight:600; font-size: 20px;
+    letter-spacing: .04em;
+    display:flex; align-items:center; gap:10px;
+  }
+  .logo .dot{ width:8px; height:8px; border-radius:50%; background: var(--grad); }
+  .nav-links{ display:flex; gap:36px; font-size:14px; color: var(--ink-dim); }
+  .nav-links a{ position:relative; padding:4px 0; transition: color .25s; }
+  .nav-links a:hover{ color: var(--ink); }
+  .nav-links a::after{
+    content:''; position:absolute; left:0; bottom:0; height:1px; width:0%;
+    background: var(--grad); transition: width .3s var(--ease);
+  }
+  .nav-links a:hover::after{ width:100%; }
+  .nav-cta{
+    font-family: var(--mono); font-size:12px; color: var(--ink);
+    border:1px solid var(--card-line); padding:9px 16px; border-radius:30px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .nav-cta .rec{ width:6px; height:6px; border-radius:50%; background: var(--magenta); animation: blink 1.6s infinite; }
+  @keyframes blink{ 50%{ opacity:.2; } }
+
+  .nav-toggle{ display:none; }
+  @media (max-width: 860px){
+    .nav-links{ display:none; }
+    .nav-toggle{ display:block; }
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative; z-index:1;
+    min-height: 100vh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding-top: 120px; padding-bottom: 60px;
+  }
+
+  .hero-top{
+    display:grid; grid-template-columns: 1.3fr .7fr; gap: 56px;
+    align-items:center;
+  }
+  @media (max-width: 900px){
+    .hero-top{ grid-template-columns: 1fr; gap:40px; }
+    .hero-photo-col{ order:-1; max-width:200px; }
+  }
+
+  .eyebrow-row{
+    display:flex; align-items:center; gap:14px; margin-bottom: 22px;
+    font-family: var(--mono); font-size:12px; color: var(--ink-dim);
+    letter-spacing:.08em; text-transform:uppercase;
+  }
+  .eyebrow-row .line{ width:48px; height:1px; background: var(--card-line); }
+  .eyebrow-row .loc{ color: var(--amber); }
+
+  .hero-greet{
+    font-family: var(--display); font-weight:600;
+    font-size: clamp(20px, 2.4vw, 28px);
+    color: var(--ink-dim);
+    text-transform: none;
+    margin-bottom: 6px;
+    letter-spacing: .01em;
+  }
+
+  .hero-title{
+    font-family: var(--display); font-weight:600;
+    font-size: clamp(48px, 9vw, 124px);
+    line-height: 0.94;
+    letter-spacing: -.01em;
+    text-transform: uppercase;
+  }
+  .hero-title .line-1{ display:block; color: var(--ink); }
+  .hero-title .line-2{
+    display:block;
+    font-size: 0.34em;
+    font-weight: 600;
+    letter-spacing: .03em;
+    margin-top: 14px;
+    background: var(--grad);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    background-size: 200% 100%;
+    animation: shift 6s ease-in-out infinite;
+  }
+  @keyframes shift{ 0%,100%{ background-position: 0% 50%; } 50%{ background-position:100% 50%; } }
+
+  .hero-sub{
+    margin-top:22px; max-width: 460px;
+    font-size: 14px; line-height:1.75; color: var(--ink-dim);
+  }
+  .hero-sub strong{ color: var(--ink); font-weight:500; }
+
+  /* photo placeholder */
+  .hero-photo-col{ display:flex; justify-content:center; }
+  .hero-photo{
+    position:relative;
+    width: 100%; max-width: 320px; aspect-ratio: 4/5;
+    border-radius: 22px;
+    background: linear-gradient(160deg, rgba(124,58,237,.18), rgba(236,72,153,.12));
+    border: 1px solid var(--card-line);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:14px;
+    overflow:hidden;
+  }
+  .hero-photo::before{
+    content:''; position:absolute; inset:0;
+    background: var(--grad-soft); opacity:.5;
+  }
+  .hero-photo .ph-icon{
+    position:relative; z-index:1;
+    width:56px; height:56px; border-radius:50%;
+    border:1.5px dashed var(--ink-faint);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .hero-photo .ph-icon svg{ width:22px; height:22px; stroke: var(--ink-dim); fill:none; stroke-width:1.6; }
+  .hero-photo .ph-text{
+    position:relative; z-index:1;
+    font-family: var(--mono); font-size:11px; color: var(--ink-faint);
+    text-transform:uppercase; letter-spacing:.08em; text-align:center; padding:0 20px;
+  }
+  .hero-photo .ph-frame{
+    position:absolute; inset:10px; z-index:1;
+    border:1px solid rgba(255,255,255,.08); border-radius:14px;
+  }
+  .hero-photo .ph-corner{
+    position:absolute; width:16px; height:16px; z-index:1; border-color: var(--magenta);
+  }
+  .hero-photo .ph-corner.tl{ top:14px; left:14px; border-top:2px solid; border-left:2px solid; border-radius: 4px 0 0 0; }
+  .hero-photo .ph-corner.br{ bottom:14px; right:14px; border-bottom:2px solid; border-right:2px solid; border-radius: 0 0 4px 0; }
+
+  /* the scrubber */
+  .scrubber{
+    margin-top:40px; max-width: 620px;
+  }
+  .scrub-track{
+    position:relative; height:4px; border-radius:4px;
+    background: var(--card-line); overflow:hidden;
+    cursor: pointer;
+  }
+  .scrub-fill{
+    position:absolute; inset:0; width: 34%;
+    background: var(--grad); border-radius:4px;
+  }
+  .scrub-head{
+    position:absolute; top:50%; left:34%; transform:translate(-50%,-50%);
+    width:14px; height:14px; border-radius:50%; background: var(--ink);
+    box-shadow: 0 0 0 4px rgba(232,230,240,.12);
+  }
+  .scrub-meta{
+    display:flex; justify-content:space-between; margin-top:12px;
+    font-family: var(--mono); font-size:11px; color: var(--ink-faint);
+    letter-spacing:.05em;
+  }
+  .scrub-meta .now{ color: var(--ink-dim); }
+
+  .hero-bottom{
+    display:flex; gap:56px; margin-top: 56px; flex-wrap:wrap;
+  }
+  .stat{ }
+  .stat .num{
+    font-family: var(--display); font-size: 30px; font-weight:600;
+    background: var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .stat .label{
+    font-family: var(--mono); font-size:11px; color: var(--ink-faint);
+    text-transform:uppercase; letter-spacing:.07em; margin-top:6px;
+  }
+
+  .scroll-cue{
+    position:absolute; bottom:36px; left:32px;
+    display:flex; align-items:center; gap:10px;
+    font-family: var(--mono); font-size:11px; color: var(--ink-faint);
+    letter-spacing:.08em; text-transform:uppercase;
+  }
+  .scroll-cue .bar{ width:1px; height:34px; background: var(--card-line); position:relative; overflow:hidden; }
+  .scroll-cue .bar::after{
+    content:''; position:absolute; top:0; left:0; width:100%; height:30%;
+    background: var(--grad); animation: scrollcue 2s var(--ease) infinite;
+  }
+  @keyframes scrollcue{ 0%{ top:-30%; } 100%{ top:100%; } }
+  @media (max-width: 760px){ .scroll-cue{ display:none; } }
+
+  /* ---------- section shared ---------- */
+  section{ position:relative; z-index:1; }
+  .section-head{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    margin-bottom: 56px; gap: 24px; flex-wrap:wrap;
+  }
+  .section-tag{
+    font-family: var(--mono); font-size:12px; color: var(--ink-faint);
+    letter-spacing:.08em; text-transform:uppercase; margin-bottom:14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .section-tag .num{ color: var(--magenta); }
+  .section-title{
+    font-family: var(--display); font-weight:600;
+    font-size: clamp(32px, 5vw, 56px);
+    text-transform:uppercase; line-height:1.02;
+  }
+  .section-desc{ max-width:360px; color: var(--ink-dim); font-size:14.5px; line-height:1.7; }
+
+  /* ---------- cinematic case studies ---------- */
+  .work{ padding: 60px 0 40px; }
+
+  .case-intro{ padding: 0 0 20px; }
+
+  .case-list{ display:flex; flex-direction:column; }
+
+  .case{
+    position:relative;
+    min-height: 92vh;
+    display:flex; align-items:center;
+    border-top: 1px solid var(--card-line);
+    overflow:hidden;
+    cursor: pointer;
+  }
+  .case:first-child{ border-top:none; }
+
+  .case-bg{
+    position:absolute; inset:0; z-index:0;
+    background: var(--case-grad, var(--grad-soft));
+    opacity:.4;
+    transition: opacity .8s var(--ease), transform 1.2s var(--ease);
+    transform: scale(1.04);
+  }
+  .case:hover .case-bg{ opacity:.65; transform: scale(1.1); }
+  .case-bg::before{
+    content:''; position:absolute; inset:0;
+    background-image: radial-gradient(circle at 75% 25%, rgba(255,255,255,.14), transparent 45%);
+  }
+
+  .case-grain{
+    position:absolute; inset:0; z-index:1;
+    background-image: linear-gradient(180deg, rgba(10,10,15,0) 0%, var(--bg) 96%);
+  }
+
+  .case-inner{
+    position:relative; z-index:2; width:100%;
+    display:grid; grid-template-columns: 1fr 1fr; gap:40px; align-items:center;
+  }
+  @media (max-width: 900px){ .case-inner{ grid-template-columns: 1fr; } }
+
+  .case-index{
+    font-family: var(--mono); font-size:13px; color: var(--ink-faint);
+    letter-spacing:.08em; margin-bottom:18px; display:block;
+  }
+  .case-cat{
+    font-family: var(--mono); font-size:12px; color: var(--amber);
+    text-transform:uppercase; letter-spacing:.08em; margin-bottom: 18px;
+  }
+  .case-name{
+    font-family: var(--display); font-weight:600;
+    font-size: clamp(36px, 6.2vw, 92px);
+    line-height: 0.98; text-transform:uppercase;
+    transition: transform .6s var(--ease);
+  }
+  .case:hover .case-name{ transform: translateX(14px); }
+
+  .case-desc{
+    margin-top:22px; max-width: 380px; color: var(--ink-dim);
+    font-size:14.5px; line-height:1.75;
+  }
+
+  .case-meta{
+    display:flex; gap:32px; margin-top:32px;
+    font-family: var(--mono); font-size:11px; color: var(--ink-faint);
+    text-transform:uppercase; letter-spacing:.06em;
+  }
+  .case-meta span strong{ color: var(--ink-dim); display:block; font-family: var(--body); text-transform:none; font-size:13px; margin-top:4px; letter-spacing:0; }
+
+  .case-visual{
+    position:relative; aspect-ratio: 5/4; border-radius:20px; overflow:hidden;
+    background: rgba(255,255,255,.02); border:1px solid var(--card-line);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .case-visual .ph-icon{
+    width:54px; height:54px; border-radius:50%;
+    border:1.5px dashed rgba(255,255,255,.3);
+    display:flex; align-items:center; justify-content:center;
+    transition: transform .5s var(--ease);
+    position:relative; z-index:2;
+  }
+  .case:hover .case-visual .ph-icon{ transform: scale(1.15) rotate(10deg); }
+  .case-visual .ph-icon svg{ width:20px; height:20px; stroke: rgba(255,255,255,.7); fill:none; stroke-width:1.6; }
+
+  @media (max-width: 900px){
+    .case{ min-height: auto; padding: 70px 0; }
+    .case-visual{ order:-1; }
+  }
+
+  .about-grid{
+    display:grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items:start;
+  }
+  @media (max-width: 880px){ .about-grid{ grid-template-columns:1fr; gap:48px; } }
+
+  .about-text p{
+    font-size: clamp(20px,2.6vw,30px);
+    line-height:1.5; color: var(--ink-dim);
+    font-family: var(--display); font-weight:400; letter-spacing:.01em;
+  }
+  .about-text strong{
+    color: var(--ink); font-weight:500;
+    background: var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+
+  .skill-list{ display:flex; flex-direction:column; }
+  .skill-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 18px 0; border-bottom: 1px solid var(--card-line);
+    font-family: var(--mono); font-size:13px;
+  }
+  .skill-row:first-child{ border-top: 1px solid var(--card-line); }
+  .skill-row .name{ color: var(--ink); font-size:15px; font-family: var(--body); }
+  .skill-row .meter{
+    flex:1; max-width:140px; height:3px; background: var(--card-line);
+    border-radius:3px; margin: 0 18px; overflow:hidden; position:relative;
+  }
+  .skill-row .meter span{
+    position:absolute; inset:0; background: var(--grad); width:0%;
+    transition: width 1.2s var(--ease);
+    border-radius:3px;
+  }
+  .skill-row.in-view .meter span{ width: var(--w); }
+  .skill-row .pct{ color: var(--ink-faint); width:38px; text-align:right; }
+
+  /* ---------- process / timeline ---------- */
+  .process{ padding: 0 0 130px; }
+  .tl{
+    position:relative; padding-left: 40px;
+    border-left: 1px solid var(--card-line);
+  }
+  .tl-item{
+    position:relative; padding-bottom: 56px;
+  }
+  .tl-item:last-child{ padding-bottom:0; }
+  .tl-item::before{
+    content:''; position:absolute; left:-46px; top:4px;
+    width:11px; height:11px; border-radius:50%;
+    background: var(--bg); border:2px solid var(--magenta);
+  }
+  .tl-tc{
+    font-family: var(--mono); font-size:12px; color: var(--amber); margin-bottom:8px;
+  }
+  .tl-title{ font-family: var(--display); font-size: clamp(20px,2.6vw,28px); font-weight:600; text-transform:uppercase; margin-bottom:10px;}
+  .tl-desc{ color: var(--ink-dim); max-width: 560px; font-size:14.5px; line-height:1.7; }
+
+  /* ---------- brands marquee ---------- */
+  .brands{ padding: 0 0 100px; overflow:hidden; }
+  .brands-label{
+    text-align:center; font-family: var(--mono); font-size:12px;
+    color: var(--ink-faint); text-transform:uppercase; letter-spacing:.1em;
+    margin-bottom: 36px;
+  }
+  .marquee{
+    position:relative; width:100%;
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  }
+  .marquee-track{
+    display:flex; gap: 64px; width: max-content;
+    animation: marquee 28s linear infinite;
+  }
+  .marquee:hover .marquee-track{ animation-play-state: paused; }
+  @keyframes marquee{
+    0%{ transform: translateX(0); }
+    100%{ transform: translateX(-50%); }
+  }
+  .brand-item{
+    display:flex; align-items:center; gap:10px;
+    font-family: var(--display); font-weight:600; font-size:22px;
+    color: var(--ink-faint); text-transform:uppercase; letter-spacing:.02em;
+    white-space:nowrap;
+    transition: color .3s;
+  }
+  .brand-item:hover{ color: var(--ink); }
+  .brand-item .dot2{ width:6px; height:6px; border-radius:50%; background: var(--card-line); }
+
+  /* ---------- contact ---------- */
+  .contact{ padding: 60px 0 80px; position:relative; }
+  .contact-card{
+    border-radius: 28px;
+    background: var(--card);
+    border:1px solid var(--card-line);
+    padding: clamp(40px,7vw,90px);
+    text-align:center;
+    position:relative; overflow:hidden;
+  }
+  .contact-card .glow-c{
+    position:absolute; width:500px; height:500px; border-radius:50%;
+    background: var(--grad); opacity:.18; filter: blur(80px);
+    top:50%; left:50%; transform:translate(-50%,-50%);
+  }
+  .contact-tag{
+    font-family: var(--mono); font-size:12px; color: var(--ink-faint);
+    text-transform:uppercase; letter-spacing:.08em; margin-bottom: 20px; position:relative; z-index:1;
+  }
+  .contact-title{
+    font-family: var(--display); font-weight:600;
+    font-size: clamp(36px,7vw,84px); text-transform:uppercase; line-height:1;
+    position:relative; z-index:1;
+  }
+  .contact-title .amp{
+    background: var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .contact-email{
+    margin-top: 32px; display:inline-flex; align-items:center; gap:14px;
+    font-family: var(--body); font-size: clamp(16px,2.2vw,22px);
+    color: var(--ink); border-bottom: 1px solid var(--card-line);
+    padding-bottom: 12px; position:relative; z-index:1; transition: border-color .3s;
+  }
+  .contact-email:hover{ border-color: var(--magenta); }
+  .contact-email .arrow{ transition: transform .3s var(--ease); }
+  .contact-email:hover .arrow{ transform: rotate(45deg); }
+
+  .contact-meta{
+    display:flex; justify-content:center; gap:40px; margin-top: 44px;
+    font-family: var(--mono); font-size:12px; color: var(--ink-faint);
+    position:relative; z-index:1; flex-wrap:wrap;
+  }
+  .contact-meta a:hover{ color: var(--ink); }
+
+  footer{
+    padding: 36px 0 48px;
+    display:flex; justify-content:space-between; align-items:center;
+    font-family: var(--mono); font-size:11px; color: var(--ink-faint);
+    flex-wrap:wrap; gap:12px;
+  }
+
+  /* reveal on scroll */
+  .reveal{ opacity:0; transform: translateY(36px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+  .reveal.in{ opacity:1; transform: translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="glow glow-1" id="glow1"></div>
+<div class="glow glow-2" id="glow2"></div>
+<div class="glow glow-3" id="glow3"></div>
+<div class="cursor-field" id="cursorField"></div>
+<div class="noise"></div>
+
+<div class="cursor" id="cursor">
+  <div class="tri"></div>
+  <div class="stem"></div>
+  <div class="tc" id="cursorTc">00:00:00:00</div>
+</div>
+<div class="cursor-pill" id="cursorPill">View</div>
+
+<header>
+  <div class="container">
+    <nav>
+      <a href="#top" class="logo"><span class="dot"></span>SAIF ALI</a>
+      <div class="nav-links">
+        <a href="#work">Reel</a>
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <a href="#contact" class="nav-cta"><span class="rec"></span>Available for work</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-top">
+        <div class="hero-text-col">
+          <div class="eyebrow-row">
+            <span>Reel 001</span><span class="line"></span>
+            <span class="loc">● Mangaluru, India</span>
+          </div>
+
+          <div class="hero-greet glowable">Hey, I'm</div>
+          <h1 class="hero-title glowable">
+            <span class="line-1">SAIF ALI</span>
+            <span class="line-2">DESIGNER & ANIMATOR</span>
+          </h1>
+
+          <p class="hero-sub">
+            Graphic designer and motion artist building identities, edits, and
+            animation that don't just sit on a page — they play. Based in
+            Mangaluru, working with brands everywhere.
+          </p>
+        </div>
+
+        <div class="hero-photo-col">
+          <div class="hero-photo">
+            <div class="ph-frame"></div>
+            <div class="ph-corner tl"></div>
+            <div class="ph-corner br"></div>
+            <div class="ph-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>
+            </div>
+            <div class="ph-text">Photo of Saif<br>coming soon</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scrubber reveal">
+        <div class="scrub-track" id="scrubTrack">
+          <div class="scrub-fill" id="scrubFill"></div>
+          <div class="scrub-head" id="scrubHead"></div>
+        </div>
+        <div class="scrub-meta">
+          <span class="now" id="scrubNow">00:34</span>
+          <span>SHOWREEL_2026.MOV — drag to scrub</span>
+          <span id="scrubTotal">01:42</span>
+        </div>
+      </div>
+
+      <div class="hero-bottom">
+        <div class="stat reveal"><div class="num">40+</div><div class="label">Projects shipped</div></div>
+        <div class="stat reveal"><div class="num">5</div><div class="label">Years in motion</div></div>
+        <div class="stat reveal"><div class="num">12</div><div class="label">Brands launched</div></div>
+      </div>
+    </div>
+
+    <div class="scroll-cue"><span>Scroll</span><div class="bar"></div></div>
+  </section>
+
+  <section class="work" id="work">
+    <div class="container case-intro">
+      <div class="section-head reveal">
+        <div>
+          <div class="section-tag"><span class="num">REEL</span><span>Selected Work</span></div>
+          <h2 class="section-title glowable">Case Studies</h2>
+        </div>
+        <p class="section-desc">Six projects across branding, motion, and edit — scroll through, hover to preview.</p>
+      </div>
+    </div>
+
+    <div class="case-list">
+
+      <div class="case reveal" id="projects" style="--case-grad: linear-gradient(120deg, rgba(124,58,237,.55), rgba(236,72,153,.45))" data-pill="View Case">
+        <div class="case-bg"></div><div class="case-grain"></div>
+        <div class="container">
+          <div class="case-inner">
+            <div>
+              <span class="case-index">01 / 06</span>
+              <div class="case-cat">Brand Identity · Motion</div>
+              <h3 class="case-name">Kinetic</h3>
+              <p class="case-desc">A full rebrand and launch film for a sports-tech startup — logo system, motion guidelines, and the film that introduced it all.</p>
+              <div class="case-meta">
+                <span>Role<strong>Design & Animation</strong></span>
+                <span>Year<strong>2025</strong></span>
+              </div>
+            </div>
+            <div class="case-visual">
+              <div class="ph-icon"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case reveal" style="--case-grad: linear-gradient(120deg, rgba(236,72,153,.5), rgba(251,146,60,.4))" data-pill="View Case">
+        <div class="case-bg"></div><div class="case-grain"></div>
+        <div class="container">
+          <div class="case-inner">
+            <div>
+              <span class="case-index">02 / 06</span>
+              <div class="case-cat">Logo Animation</div>
+              <h3 class="case-name">Tidewave</h3>
+              <p class="case-desc">A minimal wordmark built to move — designed alongside its own animation system from the very first sketch.</p>
+              <div class="case-meta">
+                <span>Role<strong>Logo & Motion</strong></span>
+                <span>Year<strong>2025</strong></span>
+              </div>
+            </div>
+            <div class="case-visual">
+              <div class="ph-icon"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case reveal" style="--case-grad: linear-gradient(120deg, rgba(251,146,60,.5), rgba(124,58,237,.4))" data-pill="View Case">
+        <div class="case-bg"></div><div class="case-grain"></div>
+        <div class="container">
+          <div class="case-inner">
+            <div>
+              <span class="case-index">03 / 06</span>
+              <div class="case-cat">Poster Series · Print</div>
+              <h3 class="case-name">Coastal Sound</h3>
+              <p class="case-desc">A festival identity across six posters — one visual language, six moods, built to work at billboard scale.</p>
+              <div class="case-meta">
+                <span>Role<strong>Art Direction</strong></span>
+                <span>Year<strong>2024</strong></span>
+              </div>
+            </div>
+            <div class="case-visual">
+              <div class="ph-icon"><svg viewBox="0 0 24 24"><path d="M4 16l4-5 3 3 5-7 4 5"/><circle cx="8" cy="8" r="1.4"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case reveal" style="--case-grad: linear-gradient(160deg, rgba(124,58,237,.5), rgba(236,72,153,.35))" data-pill="View Case">
+        <div class="case-bg"></div><div class="case-grain"></div>
+        <div class="container">
+          <div class="case-inner">
+            <div>
+              <span class="case-index">04 / 06</span>
+              <div class="case-cat">Packaging Design</div>
+              <h3 class="case-name">Anveshan</h3>
+              <p class="case-desc">Coffee packaging for a roaster that wanted shelf presence without losing the quiet, earthy feel of the brand.</p>
+              <div class="case-meta">
+                <span>Role<strong>Packaging</strong></span>
+                <span>Year<strong>2024</strong></span>
+              </div>
+            </div>
+            <div class="case-visual">
+              <div class="ph-icon"><svg viewBox="0 0 24 24"><path d="M4 16l4-5 3 3 5-7 4 5"/><circle cx="8" cy="8" r="1.4"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case reveal" style="--case-grad: linear-gradient(160deg, rgba(236,72,153,.5), rgba(251,146,60,.35))" data-pill="View Case">
+        <div class="case-bg"></div><div class="case-grain"></div>
+        <div class="container">
+          <div class="case-inner">
+            <div>
+              <span class="case-index">05 / 06</span>
+              <div class="case-cat">Title Sequence · Film</div>
+              <h3 class="case-name">Shoreline</h3>
+              <p class="case-desc">Opening titles for an independent short film — typography that drifts like tide, set to the film's own score.</p>
+              <div class="case-meta">
+                <span>Role<strong>Title Design</strong></span>
+                <span>Year<strong>2024</strong></span>
+              </div>
+            </div>
+            <div class="case-visual">
+              <div class="ph-icon"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case reveal" style="--case-grad: linear-gradient(110deg, rgba(124,58,237,.5), rgba(251,146,60,.45))" data-pill="View Case">
+        <div class="case-bg"></div><div class="case-grain"></div>
+        <div class="container">
+          <div class="case-inner">
+            <div>
+              <span class="case-index">06 / 06</span>
+              <div class="case-cat">Explainer Animation</div>
+              <h3 class="case-name">Vahan Mobility</h3>
+              <p class="case-desc">A product-launch explainer that breaks a complex mobility app into sixty seconds anyone can follow.</p>
+              <div class="case-meta">
+                <span>Role<strong>Motion Design</strong></span>
+                <span>Year<strong>2023</strong></span>
+              </div>
+            </div>
+            <div class="case-visual">
+              <div class="ph-icon"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <div class="section-tag"><span class="num">INFO</span><span>About</span></div>
+          <h2 class="section-title glowable">The Edit Behind It</h2>
+        </div>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-text reveal">
+          <p>
+            I treat every brief like a <strong>cut on a timeline</strong> — there's a rhythm
+            to good design, whether it's a static logo or a sixty-second launch film.
+            I work across <strong>branding, motion, and edit</strong>, based out of
+            Mangaluru and collaborating with teams across India, remotely, anywhere.
+          </p>
+        </div>
+
+        <div class="skill-list">
+          <div class="skill-row reveal" style="--w:96%"><span class="name">After Effects</span><div class="meter"><span></span></div><span class="pct">96%</span></div>
+          <div class="skill-row reveal" style="--w:92%"><span class="name">Adobe Illustrator</span><div class="meter"><span></span></div><span class="pct">92%</span></div>
+          <div class="skill-row reveal" style="--w:88%"><span class="name">Cinema 4D</span><div class="meter"><span></span></div><span class="pct">88%</span></div>
+          <div class="skill-row reveal" style="--w:90%"><span class="name">Premiere Pro</span><div class="meter"><span></span></div><span class="pct">90%</span></div>
+          <div class="skill-row reveal" style="--w:84%"><span class="name">Figma</span><div class="meter"><span></span></div><span class="pct">84%</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="process" id="process">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <div class="section-tag"><span class="num">FLOW</span><span>How a project runs</span></div>
+          <h2 class="section-title glowable">From Brief to Final Render</h2>
+        </div>
+        <p class="section-desc">A real production pipeline — each stage timestamped like a project file, because that's how it actually moves.</p>
+      </div>
+
+      <div class="tl">
+        <div class="tl-item reveal">
+          <div class="tl-tc">00:00:00 — DISCOVERY</div>
+          <div class="tl-title">Brief & Reference</div>
+          <div class="tl-desc">Understanding the goal, the audience, and gathering reference — moodboards, tone, competitor edits, what's already out there.</div>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-tc">00:02:15 — STORYBOARD</div>
+          <div class="tl-title">Concept & Storyboard</div>
+          <div class="tl-desc">Rough frames and concept directions before a single keyframe is animated — getting the idea right before the polish.</div>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-tc">00:08:40 — ANIMATION PASS</div>
+          <div class="tl-title">Design & Motion Build</div>
+          <div class="tl-desc">Building the actual assets and animating them — typography, transitions, 3D where it earns its place.</div>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-tc">00:14:02 — FINAL RENDER</div>
+          <div class="tl-title">Polish & Delivery</div>
+          <div class="tl-desc">Color, sound sync, export formats for every platform — delivered ready to publish, not just ready to review.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="brands">
+    <div class="container">
+      <div class="brands-label reveal">Brands I've worked with</div>
+    </div>
+    <div class="marquee">
+      <div class="marquee-track" id="marqueeTrack">
+        <span class="brand-item">Anveshan<span class="dot2"></span></span>
+        <span class="brand-item">Tidewave<span class="dot2"></span></span>
+        <span class="brand-item">Vahan Mobility<span class="dot2"></span></span>
+        <span class="brand-item">Numen Fitness<span class="dot2"></span></span>
+        <span class="brand-item">Coastal Sound<span class="dot2"></span></span>
+        <span class="brand-item">Shoreline<span class="dot2"></span></span>
+        <span class="brand-item">Kinetic<span class="dot2"></span></span>
+        <!-- duplicate set for seamless loop -->
+        <span class="brand-item">Anveshan<span class="dot2"></span></span>
+        <span class="brand-item">Tidewave<span class="dot2"></span></span>
+        <span class="brand-item">Vahan Mobility<span class="dot2"></span></span>
+        <span class="brand-item">Numen Fitness<span class="dot2"></span></span>
+        <span class="brand-item">Coastal Sound<span class="dot2"></span></span>
+        <span class="brand-item">Shoreline<span class="dot2"></span></span>
+        <span class="brand-item">Kinetic<span class="dot2"></span></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="container">
+      <div class="contact-card reveal">
+        <div class="glow-c"></div>
+        <div class="contact-tag">Reel 008 — Final Cut</div>
+        <h2 class="contact-title glowable">Let's Make<br>Something <span class="amp">Move</span></h2>
+        <a href="mailto:hello@saifali.design" class="contact-email">hello@saifali.design <span class="arrow">→</span></a>
+        <div class="contact-meta">
+          <a href="#">Instagram</a>
+          <a href="#">Behance</a>
+          <a href="#">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container" style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:12px;">
+    <span>© 2026 SAIF ALI — MANGALURU, INDIA</span>
+    <span>DESIGN & MOTION · ALL RIGHTS RESERVED</span>
+  </div>
+</footer>
+
+<script>
+  // ---------- custom cursor ----------
+  const cursor = document.getElementById('cursor');
+  const cursorTc = document.getElementById('cursorTc');
+  let mx = 0, my = 0;
+  if (window.matchMedia('(min-width: 861px)').matches) {
+    window.addEventListener('mousemove', (e) => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+      const frames = Math.floor((mx + my) % 24).toString().padStart(2,'0');
+      const ss = Math.floor(e.timeStamp / 1000 % 60).toString().padStart(2,'0');
+      const mm = Math.floor(e.timeStamp / 60000 % 60).toString().padStart(2,'0');
+      cursorTc.textContent = `00:${mm}:${ss}:${frames}`;
+    });
+    document.querySelectorAll('a, button, .scrub-track').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('grow'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('grow'));
+    });
+    document.addEventListener('mouseleave', () => cursor.classList.add('hide'));
+    document.addEventListener('mouseenter', () => cursor.classList.remove('hide'));
+
+    // ---------- case-study cursor pill (makemepulse-style hover) ----------
+    const pill = document.getElementById('cursorPill');
+    document.querySelectorAll('.case').forEach(el => {
+      const label = el.dataset.pill || 'View';
+      el.addEventListener('mouseenter', () => {
+        pill.textContent = label;
+        pill.classList.add('active');
+        cursor.classList.add('hide');
+      });
+      el.addEventListener('mouseleave', () => {
+        pill.classList.remove('active');
+        cursor.classList.remove('hide');
+      });
+      el.addEventListener('mousemove', (e) => {
+        pill.style.left = e.clientX + 'px';
+        pill.style.top = e.clientY + 'px';
+      });
+    });
+  }
+
+  // ---------- parallax glows ----------
+  const glow1 = document.getElementById('glow1');
+  const glow2 = document.getElementById('glow2');
+  const glow3 = document.getElementById('glow3');
+  window.addEventListener('mousemove', (e) => {
+    const xp = (e.clientX / window.innerWidth - 0.5);
+    const yp = (e.clientY / window.innerHeight - 0.5);
+    glow1.style.transform = `translate(${xp * 40}px, ${yp * 40}px)`;
+    glow2.style.transform = `translate(${xp * -50}px, ${yp * -30}px)`;
+    glow3.style.transform = `translate(${xp * 30}px, ${yp * -40}px)`;
+  });
+
+  // ---------- cursor-reactive background gradient field ----------
+  // smoothed with rAF lerp so it trails the pointer rather than snapping to it
+  let targetMX = window.innerWidth / 2, targetMY = window.innerHeight * 0.4;
+  let curMX = targetMX, curMY = targetMY;
+  window.addEventListener('mousemove', (e) => {
+    targetMX = e.clientX; targetMY = e.clientY;
+  });
+  window.addEventListener('touchmove', (e) => {
+    if (e.touches[0]) { targetMX = e.touches[0].clientX; targetMY = e.touches[0].clientY; }
+  });
+  function tickField(){
+    curMX += (targetMX - curMX) * 0.08;
+    curMY += (targetMY - curMY) * 0.08;
+    document.documentElement.style.setProperty('--mx', curMX + 'px');
+    document.documentElement.style.setProperty('--my', curMY + 'px');
+    requestAnimationFrame(tickField);
+  }
+  requestAnimationFrame(tickField);
+
+  // ---------- glowable text hover-glow tracking ----------
+  document.querySelectorAll('.glowable').forEach(el => {
+    el.addEventListener('mousemove', (e) => {
+      const r = el.getBoundingClientRect();
+      const gx = ((e.clientX - r.left) / r.width) * 100;
+      const gy = ((e.clientY - r.top) / r.height) * 100;
+      el.style.setProperty('--gx', gx + '%');
+      el.style.setProperty('--gy', gy + '%');
+    });
+  });
+
+  // ---------- click: liquid-glass zoom + ripple ----------
+  document.addEventListener('click', (e) => {
+    // ripple at click point
+    const ripple = document.createElement('div');
+    ripple.className = 'click-ripple';
+    ripple.style.left = e.clientX + 'px';
+    ripple.style.top = e.clientY + 'px';
+    document.body.appendChild(ripple);
+    ripple.addEventListener('animationend', () => ripple.remove());
+
+    // liquid squish on the clicked interactive element (or its card ancestor)
+    const target = e.target.closest('.case, .nav-cta, .contact-email, .skill-row, button, a, .scrub-track') || e.target;
+    target.classList.remove('liquid-click');
+    // restart animation if clicked twice quickly
+    void target.offsetWidth;
+    target.classList.add('liquid-click');
+    target.addEventListener('animationend', () => target.classList.remove('liquid-click'), { once: true });
+  });
+
+  // ---------- scrubber interaction ----------
+  const track = document.getElementById('scrubTrack');
+  const fill = document.getElementById('scrubFill');
+  const head = document.getElementById('scrubHead');
+  const now = document.getElementById('scrubNow');
+  const totalSeconds = 102; // 01:42
+
+  function fmt(s){
+    const m = Math.floor(s/60).toString().padStart(2,'0');
+    const sec = Math.floor(s%60).toString().padStart(2,'0');
+    return `${m}:${sec}`;
+  }
+
+  function setScrub(pct){
+    pct = Math.min(1, Math.max(0, pct));
+    fill.style.width = (pct*100) + '%';
+    head.style.left = (pct*100) + '%';
+    now.textContent = fmt(pct * totalSeconds);
+  }
+
+  let dragging = false;
+  function scrubFromEvent(e){
+    const rect = track.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const pct = (clientX - rect.left) / rect.width;
+    setScrub(pct);
+  }
+  track.addEventListener('mousedown', (e) => { dragging = true; scrubFromEvent(e); });
+  window.addEventListener('mousemove', (e) => { if(dragging) scrubFromEvent(e); });
+  window.addEventListener('mouseup', () => dragging = false);
+  track.addEventListener('touchstart', (e) => { dragging = true; scrubFromEvent(e); });
+  window.addEventListener('touchmove', (e) => { if(dragging) scrubFromEvent(e); });
+  window.addEventListener('touchend', () => dragging = false);
+
+  // gentle ambient autoplay of the scrubber until user interacts
+  let autoPct = 0.34;
+  let userTouched = false;
+  track.addEventListener('mousedown', () => userTouched = true);
+  track.addEventListener('touchstart', () => userTouched = true);
+  setInterval(() => {
+    if (userTouched) return;
+    autoPct += 0.0015;
+    if (autoPct > 1) autoPct = 0;
+    setScrub(autoPct);
+  }, 50);
+
+  // ---------- scroll reveal ----------
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        if (entry.target.classList.contains('skill-row')) {
+          entry.target.classList.add('in-view');
+        }
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  // also catch skill rows specifically (in case not tagged reveal)
+  document.querySelectorAll('.skill-row').forEach(el => io.observe(el));
+
+  // mobile menu fallback: smooth anchor scroll already handled by CSS
+</script>
+
+</body>
+</html>
